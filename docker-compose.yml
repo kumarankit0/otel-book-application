@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+
+  app:
+    build: ./app
+    ports:
+      - "3000:3000"
+    depends_on:
+      - postgres
+      - tempo
+      - loki
+
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: bookstore
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  loki:
+    image: grafana/loki
+    volumes:
+      - ./loki-config.yml:/etc/loki/config.yml
+    command: -config.file=/etc/loki/config.yml
+    ports:
+      - "3100:3100"
+
+  tempo:
+    image: grafana/tempo
+    volumes:
+      - ./tempo.yml:/etc/tempo.yml
+    command: -config.file=/etc/tempo.yml
+    ports:
+      - "3200:3200"
+      - "4318:4318"
+
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3001:3000"
